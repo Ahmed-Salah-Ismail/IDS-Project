@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyc
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Datasets & models
+*.zip
+*.pt
+*.pth
+*.h5
+*.pkl
+*.joblib
+# ...but the project's saved ML artifacts MUST be submitted:
+!ml_tool/artifacts/*.pkl
+data/*
+!data/WA_Fn-UseC_-HR-Employee-Attrition.csv
+datasets/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
+*.key
+submission.zip
