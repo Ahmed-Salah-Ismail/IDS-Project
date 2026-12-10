@@ -1,18 +1,6 @@
-"""
-Knowledge-graph content for the HR Attrition assistant.
-
-Everything here is derived from the 7 HR documents in vector_tool/docs and from
-the IBM HR dataset (departments / job roles / feature names), so the graph and
-the vector database tell a consistent story.
-
-Edit this file to extend the graph, then re-run:  python graph_tool/setup_neo4j.py
-"""
-
-# ---------------------------------------------------------------- Departments
 DEPARTMENTS = ["Sales", "Research & Development", "Human Resources"]
 
-# ------------------------------------------------------------------ Job roles
-# role -> departments it belongs to (dataset: Manager appears in all three)
+
 JOB_ROLES = {
     "Sales Representative": ["Sales"],
     "Sales Executive": ["Sales"],
@@ -25,7 +13,7 @@ JOB_ROLES = {
     "Manager": ["Sales", "Research & Development", "Human Resources"],
 }
 
-# (from_role, to_role): typical promotion path (career_development.txt)
+
 CAREER_PATHS = [
     ("Sales Representative", "Sales Executive"),
     ("Sales Executive", "Manager"),
@@ -33,8 +21,7 @@ CAREER_PATHS = [
     ("Research Scientist", "Research Director"),
 ]
 
-# ---------------------------------------------------------------- Risk levels
-# Same thresholds as ml_tool/predict.py. Actions from retention_policy.txt
+
 RISK_LEVELS = {
     "High": {
         "range": "probability >= 60%",
@@ -64,8 +51,7 @@ RISK_LEVELS = {
     },
 }
 
-# -------------------------------------------------------------- HR policies
-# name -> source document in vector_tool/docs (links the graph to the vector DB)
+
 POLICIES = {
     "Employee Retention Policy": "retention_policy.txt",
     "Overtime and Workload Management Policy": "overtime_policy.txt",
@@ -77,11 +63,10 @@ POLICIES = {
     "Attrition Risk Assessment Guide": "attrition_risk_factors.txt",
 }
 
-# Which risk level each policy's actions belong to
+
 RETENTION_POLICY = "Employee Retention Policy"
 
-# ------------------------------------------------------------------- Benefits
-# name -> short description (numbers come from compensation_benefits.txt etc.)
+#
 BENEFITS = {
     "Health insurance": "Medical, dental and vision coverage",
     "Retirement plan": "Retirement plan with 6 percent match",
@@ -98,7 +83,7 @@ BENEFITS = {
     "Recognition programs": "Peer-to-peer recognition, spot bonuses, annual awards",
 }
 
-# ----------------------------------------------------------- Training programs
+
 TRAININGS = {
     "Internal mobility": "Available after 18 months in role",
     "Tuition reimbursement": "Up to 5250 per year",
@@ -107,7 +92,7 @@ TRAININGS = {
     "Mentorship program": "Pairs employees with mentors",
 }
 
-# Who is eligible for which resource (role -> resources). None = every role.
+
 ELIGIBILITY = {
     "Internal mobility": None,
     "Tuition reimbursement": None,
@@ -121,10 +106,7 @@ ELIGIBILITY = {
         "Manufacturing Director",
     ],
 }
-# Benefits are company-wide: every role is eligible.
 
-# ---------------------------------------------------------------- Risk factors
-# name -> (dataset feature, description from the docs)
 RISK_FACTORS = {
     "Frequent overtime": ("OverTime", "Overtime is a major contributor to burnout; above 15 hours/week is critical"),
     "Low monthly income": ("MonthlyIncome", "Income below market rate increases attrition"),
@@ -143,7 +125,7 @@ RISK_FACTORS = {
     "Young age": ("Age", "Employees under 30 show higher rates"),
 }
 
-# risk factor -> roles / departments where the docs say it hits hardest
+
 FACTOR_AFFECTS_ROLES = {
     "Frequent overtime": ["Sales Representative", "Laboratory Technician"],
     "Frequent business travel": ["Sales Representative", "Sales Executive"],
@@ -155,7 +137,7 @@ FACTOR_AFFECTS_DEPARTMENTS = {
     "Career stagnation": ["Research & Development"],
 }
 
-# policy -> risk factors it addresses
+
 POLICY_ADDRESSES = {
     "Overtime and Workload Management Policy": ["Frequent overtime"],
     "Compensation and Benefits Framework": [
@@ -171,9 +153,9 @@ POLICY_ADDRESSES = {
         "Job hopping", "Single marital status", "Young age"],
 }
 
-# benefit / training -> risk factors it helps mitigate
+
 MITIGATES = {
-    # benefits
+    
     "Overtime compensation": ["Frequent overtime"],
     "Employee Assistance Program": ["Frequent overtime", "Poor work-life balance"],
     "Flexible work arrangements": [

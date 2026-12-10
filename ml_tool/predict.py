@@ -1,17 +1,3 @@
-"""
-Prediction function for the attrition model.
-Exposed to the agent as a LangGraph tool (see agent/tools.py).
-
-Design notes
-------------
-* Never raises: every problem is returned as a dict with an "error" key so the
-  agent can read it and fix its input (or tell the user).
-* Unknown categories / non-numeric values are REJECTED with the list of valid
-  values (the old version silently replaced them with 0).
-* Missing features are filled with dataset medians (defaults.json) and the
-  response says how many were filled, so the agent can be honest about it.
-"""
-
 import os
 import json
 import math
@@ -26,7 +12,7 @@ _feature_columns = None
 _encoders = None
 _defaults = None
 
-# Allowed ranges for numeric features (inclusive). Anything else only has to be >= 0.
+
 RANGES = {
     "Age": (16, 100),
     "Education": (1, 5),
@@ -96,7 +82,7 @@ def predict_attrition(features: dict) -> dict:
             "error": "model_not_found",
             "detail": "Model artifacts are missing. Run: python ml_tool/train_model.py",
         }
-    except Exception as e:  # corrupted pickle, sklearn version mismatch, ...
+    except Exception as e:  
         return {"error": "model_load_failed", "detail": str(e)}
 
     if not isinstance(features, dict) or not features:
@@ -111,7 +97,7 @@ def predict_attrition(features: dict) -> dict:
             ignored.append(key)
             continue
         if value is None:
-            continue  # treated as "not provided"
+            continue  
         if col in _encoders:
             enc, err = _encode_categorical(col, value)
         else:
@@ -143,7 +129,7 @@ def predict_attrition(features: dict) -> dict:
     except Exception as e:
         return {"error": "prediction_failed", "detail": str(e)}
 
-    # Thresholds match docs/retention_policy.txt (High > 60%, Medium 30-60%, Low < 30%)
+    
     if proba >= 0.6:
         risk = "High"
     elif proba >= 0.3:

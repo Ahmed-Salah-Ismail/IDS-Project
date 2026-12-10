@@ -1,11 +1,3 @@
-"""
-Retrieval function for ChromaDB.
-Exposed as a LangGraph tool.
-
-Uses a max_distance threshold to filter out irrelevant results,
-preventing the agent from building answers on unrelated content.
-"""
-
 import os
 import chromadb
 from chromadb.utils import embedding_functions
@@ -15,9 +7,7 @@ CHROMA_DIR = os.path.join(BASE_DIR, "chroma_db")
 COLLECTION_NAME = "hr_documents"
 EMBEDDING_MODEL = "all-MiniLM-L6-v2"
 
-# Cosine distance threshold: results above this are discarded.
-# Lower = stricter. 0.7 is a good balance for this project
-# (relevant queries: ~0.3-0.5; irrelevant: ~0.9-1.0).
+
 DEFAULT_MAX_DISTANCE = 0.7
 
 _client = None
@@ -123,17 +113,17 @@ def retrieve_hr_docs(
         }
 
 
-# ---------- CLI test ----------
+
 if __name__ == "__main__":
     import json
 
     test_queries = [
-        "What is the policy for overtime?",              # should match
-        "How to retain employees at high risk?",         # should match
-        "What are the main attrition risk factors?",     # should match
-        "career development opportunities",              # should match
-        "weather today",                                 # should be rejected
-        "how to cook pasta",                             # should be rejected
+        "What is the policy for overtime?",              
+        "How to retain employees at high risk?",         
+        "What are the main attrition risk factors?",     
+        "career development opportunities",             
+        "weather today",                                
+        "how to cook pasta",                             
     ]
 
     for q in test_queries:

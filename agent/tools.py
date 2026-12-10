@@ -1,14 +1,3 @@
-"""
-Agent tools: thin LangChain wrappers around the three independent tools.
-
-  1. predict_attrition_risk  -> ml_tool.predict.predict_attrition      (ML classification)
-  2. search_hr_documents     -> vector_tool.retrieve.retrieve_hr_docs  (ChromaDB RAG)
-  3. query_hr_graph          -> graph_tool.query_graph.query_hr_graph  (Neo4j)
-
-The backends are imported lazily inside the _ml/_vector/_graph helpers so that
-(a) importing this module is cheap and (b) tests can monkeypatch the helpers.
-"""
-
 from typing import Literal, Optional
 
 from langchain_core.tools import StructuredTool

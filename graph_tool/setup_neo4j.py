@@ -1,25 +1,3 @@
-"""
-Build the HR knowledge graph in Neo4j.
-
-Usage:
-    python graph_tool/setup_neo4j.py            # create / update (idempotent, uses MERGE)
-    python graph_tool/setup_neo4j.py --reset    # wipe the database first
-
-Connection settings come from .env (NEO4J_URI, NEO4J_USER, NEO4J_PASSWORD).
-Works with local Docker (bolt://localhost:7687) and Neo4j Aura (neo4j+s://...).
-
-Graph schema
-------------
-(JobRole)-[:BELONGS_TO]->(Department)
-(JobRole)-[:CAREER_PATH_TO]->(JobRole)
-(JobRole)-[:ELIGIBLE_FOR]->(Benefit | TrainingProgram)
-(RiskFactor)-[:AFFECTS_ROLE]->(JobRole)
-(RiskFactor)-[:AFFECTS_DEPARTMENT]->(Department)
-(HRPolicy)-[:ADDRESSES]->(RiskFactor)
-(Benefit | TrainingProgram)-[:MITIGATES]->(RiskFactor)
-(HRPolicy)-[:DEFINES_ACTIONS_FOR]->(RiskLevel)
-"""
-
 import os
 import sys
 

@@ -1,27 +1,3 @@
-"""
-LangGraph workflow for the Employee Attrition HR Assistant.
-
-                 +-----------+   tool calls?   +-----------+
-  user question ->  agent     | ------yes-----> |   tools   |
-                 |  (LLM)    | <---budget left-|  (execute)|
-                 +-----------+                 +-----------+
-                     | no tool calls                 | 5 iterations used
-                     v                               v
-                    END                        +-----------+
-                  (final answer)               |   final   | -> END
-                                               +-----------+
-
-* agent  : LLM node. Reads the conversation + tool results, then either calls
-           tool(s), asks the user for missing info, or writes the final answer.
-* tools  : executes the requested tool calls, enforces the 5-iteration budget,
-           catches every error, logs each iteration.
-* final  : only reached when the budget is exhausted. Writes the answer from what
-           was found and says what is still unresolved.
-
-One "iteration" = one executed tool action (decide -> execute). The agent may stop
-after 0, 1, ... or 5 iterations depending on the question.
-"""
-
 import json
 import os
 import time
@@ -87,7 +63,7 @@ ANSWER RULES
 """
 
 
-# ------------------------------------------------------------------ helpers
+
 def _text(content) -> str:
     """Flatten AIMessage.content (str or list of blocks) to plain text."""
     if content is None:
@@ -164,23 +140,22 @@ def fallback_summary(tool_log: list) -> str:
     return "\n".join(lines)
 
 
-# -------------------------------------------------------------------- graph
+
 def build_graph(llm=None, verbose=True, log_path=None):
     """Compile the LangGraph agent. Pass `llm` to inject a different / fake model."""
     if llm is None:
         from langchain_google_genai import ChatGoogleGenerativeAI
         model = os.getenv("GEMINI_MODEL", "gemini-flash-latest")
         try:
-            # timeout: never hang silently; max_retries=1: our own retry loop
-            # (invoke_with_retry) does the waiting AND prints what is happening.
+           
             llm = ChatGoogleGenerativeAI(model=model, temperature=0,
                                          timeout=60, max_retries=1)
-        except Exception:  # older/newer library versions with different argument names
+        except Exception:  
             llm = ChatGoogleGenerativeAI(model=model, temperature=0)
     llm_with_tools = llm.bind_tools(TOOLS)
     logger = IterationLogger(verbose=verbose, path=log_path or LOG_FILE)
 
-    # ---------------------------------------------------------------- LLM node
+  ode
     def agent_node(state: AgentState):
         system = SystemMessage(content=SYSTEM_PROMPT.format(
             max_it=MAX_ITERATIONS, used=state.get("iteration", 0)))
@@ -202,7 +177,7 @@ def build_graph(llm=None, verbose=True, log_path=None):
         last = state["messages"][-1]
         return "tools" if getattr(last, "tool_calls", None) else END
 
-    # --------------------------------------------------------------- tool node
+   
     def tool_node(state: AgentState):
         last = state["messages"][-1]
         reasoning = _text(last.content).strip()
@@ -211,7 +186,7 @@ def build_graph(llm=None, verbose=True, log_path=None):
 
         for call in last.tool_calls:
             name = call["name"]
-            # drop fields the model left empty (None) so logs stay readable
+           
             args = {k: v for k, v in (call.get("args") or {}).items() if v is not None}
 
             if iteration >= MAX_ITERATIONS:
@@ -229,11 +204,9 @@ def build_graph(llm=None, verbose=True, log_path=None):
                         try:
                             result = tool.invoke(args)
                         except ValidationError:
-                            # The LLM-facing schema rejected the arguments. Let the real backend
-                            # judge them: it validates every field and returns ALL problems in a
-                            # clear, structured error the LLM can act on.
+                            
                             result = tool.func(**args)
-                    except Exception as e:  # unusable args, backend crash, ...
+                    except Exception as e:  ...
                         result = {"error": "tool_failed",
                                   "detail": f"{type(e).__name__}: {str(e)[:500]}"}
 
